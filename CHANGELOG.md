@@ -1,6 +1,17 @@
-# Changelog
+# Histórico de versões
 
-## v0.1.5 — Reliability beta (2026-12-16)
+## v0.2.0 — Beta de amadurecimento técnico
+
+- Simplificação da renderização das legendas e limite opcional de exibição (desativado por padrão).
+- Limite de entradas no cache em memória e uma nova tentativa em caso de contenção temporária no servidor local.
+- Diagnóstico aprimorado de erros HTTP, sem registrar credenciais ou conteúdo dos diálogos.
+- Revisão de traduções de diálogos.
+- Windows x64: runtime Python 3.13 isolado, preparado automaticamente no primeiro início; validado com Zen na PR02, sem instalação global do Python.
+- Arquivo local opcional para a chave DeepL; a configuração temporária pela interface continua sendo o padrão.
+- Licença, créditos e documentação atualizados. Scanner, configuração padrão do OCR e formatos de armazenamento preservados.
+- Linux requer CPython 3.13. A validação completa de Dark Road e o suporte a Python 3.14 no Linux continuam pendentes.
+
+## v0.1.5 — Beta de confiabilidade (2026-12-16)
 
 - Rastreamento temporal, recuperação de endereços entre cenas e mundos, calibração manual sem expiração por tempo de leitura.
 - Correções de falas curtas e fragmentos sem pontuação, filtragem do placeholder residual `test` e validação adicional de objetos de fundo.

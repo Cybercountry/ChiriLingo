@@ -1,11 +1,11 @@
-# ChiriLingo — v0.1.5 beta
+# ChiriLingo — v0.2.0 beta
 
-**Tradutor de diálogos em tempo real, não oficial, para um port web compatível de Kingdom Hearts Union χ / Dark Road.** Inspirado no Echoglossian. O addon detecta texto na memória WebAssembly do port e exibe uma legenda separada; não substitui a legenda original. Não inclui o jogo, seus recursos, nem instruções para obtê-lo ou instalá-lo. O usuário fornece um port compatível já existente. Sem associação com Square Enix ou Disney.
+**Tradutor de diálogos em tempo real, não oficial, para um port web compatível de Kingdom Hearts Union χ / Dark Road.** O addon detecta texto na memória WebAssembly do port e exibe uma legenda separada; não substitui a legenda original. Não inclui o jogo, seus recursos, nem instruções para obtê-lo ou instalá-lo. O usuário fornece um port compatível já existente. Sem associação com Square Enix ou Disney.
 
 ## 1. Requisitos e inicialização
 
-- Linux ou Windows com **CPython 3.13 atualizado** (a edição empacotada é bytecode dessa versão, não executável autossuficiente). Sem bibliotecas Python adicionais. Navegador compatível com o port; Chromium e Zen são as referências testadas nas revisões anteriores.
-- Extraia o ZIP da sua plataforma em uma pasta que possa manter. Linux: abra um terminal nessa pasta e execute `sh start-linux.sh`. Windows: dê dois cliques em `start-windows.cmd` (o launcher `py -3.13` ou `python` deve estar disponível).
+- Linux: **CPython 3.13 atualizado**. Windows 10/11 x64: runtime Python 3.13 privado, preparado automaticamente no primeiro início (sem Python global, venv ou pip). Navegador compatível com o port; Firefox/Gecko e Chromium são as referências. O runtime portátil foi validado em Windows x64 com Zen. Python 3.14 no Linux ainda não é suportado pelo bytecode distribuído.
+- Extraia o ZIP da sua plataforma em uma pasta gravável que possa manter. Linux: abra um terminal nessa pasta e execute `sh start-linux.sh`. Windows: dê dois cliques em `start-windows.cmd`. Na primeira execução, o launcher usa o ZIP oficial do Python Embedded em `_CommonRedist`, se incluído, ou baixa esse arquivo de python.org, verifica o SHA-256 fixado e extrai em `_runtime`. Não altera PATH nem instala Python global. O download requer internet; a preparação usa o PowerShell do Windows internamente. Não execute como administrador. O arquivo oficial inclui a licença do runtime.
 - Na primeira execução, indique a pasta do **port compatível que você já possui**. O addon verifica `index.html`, `Content` e a assinatura SHA-256 do Worker suportado; não altera os originais. Autorize ou recuse Google online quando solicitado. A escolha e o caminho são lembrados. A próxima execução abre o navegador padrão automaticamente em `http://127.0.0.1:8765/`.
 - Mantenha o terminal aberto enquanto usa o addon. Encerre com Ctrl+C. Use sempre a mesma origem HTTP e perfil de navegador para preservar o armazenamento original do jogo. Não execute duas instâncias compartilhando os mesmos dados.
 - O carregamento dos recursos continua sob responsabilidade do port. O addon não instala o jogo nem automatiza seleção remota de arquivos. Se a assinatura não coincidir, a build é interrompida.
@@ -42,8 +42,14 @@ Passe as opções ao script de inicialização. No Windows, use o Prompt de Coma
 
 - **Chromium local:** modelo inglês → português genérico, sem chave, offline após preparação. O navegador pode exigir clique para baixar o modelo. Disponibilidade depende do navegador e do contexto seguro.
 - **Google online (experimental):** sem chave; requer autorização no launcher. Usa integração não oficial, sujeita a limites e mudanças. Envia as falas ao Google apenas quando esse motor é utilizado.
-- **DeepL:** selecione-o para revelar `DeepL API Key`, `Validar e ativar DeepL` e `Remover chave`. Use sua própria chave Free/Pro. A chave fica em memória do backend, não é persistida e precisa ser informada de novo após encerrar o processo. A edição/uso do DeepL está bloqueada no modo LAN HTTP. Não coloque a chave em logs, glossário, backups ou Git. Diálogos são enviados ao DeepL quando ele é utilizado.
+- **DeepL:** selecione-o para revelar `DeepL API Key`, `Validar e ativar DeepL` e `Remover chave da sessão`. Use sua própria chave Free/Pro. A chave informada pela interface fica em memória do backend durante a sessão. Para uso avançado, é possível fornecer um arquivo local conforme abaixo. A edição/uso do DeepL está bloqueada no modo LAN HTTP. Não coloque a chave em logs, glossário ou Git. Diálogos são enviados ao DeepL quando ele é utilizado.
 - Ordem: substituições manuais de frase, traduções revisadas compatíveis com o glossário, cache e motor selecionado. Não há fallback silencioso para outro provedor online. Idioma fixo nesta beta: inglês → português; DeepL usa PT-BR; Google e Chromium usam `pt` genérico.
+
+### DeepL: chave persistente (opcional)
+
+Com o addon encerrado, crie `data/deepl.key` dentro da instalação e coloque somente sua chave pessoal em uma linha (UTF-8, sem aspas). No Windows, confirme que o nome não termina em `.txt`. No Linux, restrinja a leitura com `chmod 600 data/deepl.key`. Na próxima abertura, selecione DeepL; o arquivo é lido apenas pelo backend local. A variável `KHUX_DEEPL_KEY`, quando definida, tem prioridade.
+
+A opção continua desativada enquanto não existir um arquivo ou variável de ambiente. O arquivo é texto simples: não compartilhe a pasta `data/` nem a inclua em backups públicos. O addon não grava nem exibe a chave. Remover a chave pela interface afeta apenas a sessão; apague o arquivo (e a variável, se usada) para desativar a persistência. Chaves inválidas no arquivo são ignoradas com aviso no terminal. O modo `--local-only` e a LAN continuam sem DeepL.
 
 ### OCR auxiliar e tradução contextual
 
@@ -61,6 +67,7 @@ Passe as opções ao script de inicialização. No Windows, use o Prompt de Coma
 | Margem vertical | 0–80 px da borda escolhida |
 | Texto / Fundo | Cores independentes |
 | Borda da legenda | Liga/desliga contorno |
+| Limite de exibição | Opcional: 3, 10, 15 ou 30 segundos. Pode ocultar uma fala ainda visível; sem limite por padrão. |
 | Prévia | Mostra exemplo fictício; não traduz nem altera o jogo |
 
 Use F11 quando desejar tela cheia; o fullscreen exclusivo do canvas pode ocultar o overlay HTML.
@@ -97,7 +104,7 @@ Use F11 quando desejar tela cheia; o fullscreen exclusivo do canvas pode ocultar
 | Traçar transições | Registro opcional de metadados das buscas e cliques no canvas; até 800 entradas |
 | Exportar JSON | Log privado da sessão, sem API Key; pode conter falas e spoilers |
 
-OCR e contexto são experimentais. O OCR não executa requisições de captura até ser ativado pelo usuário. `/diagnostics` verifica recursos do navegador sem traduzir diálogos. Não garante compatibilidade completa. A captura v0.1.5 usa evidência temporal: prioriza um objeto confirmado que mudou sem concorrentes, e tenta reaprender um endereço após duas mudanças distintas no mesmo objeto e confirmação em busca completa. Textos duplicados e a identificação de versão são filtrados. Desde a revisão de teste 2, a calibração e o aprendizado não expiram simplesmente por tempo de leitura; mudanças concorrentes, perda do objeto ou varredura truncada continuam invalidando a confiança. Na revisão de teste 3, o detector também tenta acompanhar objetos realocados: após diálogo anterior, uma única fala nova entre objetos de fundo inalterados precisa ser confirmada em duas buscas completas, sem concorrentes novos. Isso pode falhar ou selecionar texto não visível; o modo estrito desabilita a exibição ambígua. Calibração aceita diferenças de caixa, aspas tipográficas e pontuação final, mas exige uma única correspondência inteira. Ainda é uma heurística: não comprova visibilidade, pode omitir falas ou selecionar texto de interface/fora da cena. Se notar texto indevido, ative o modo estrito. Logs incluem endereços, tamanho, motivos da decisão e impressões digitais dos candidatos rejeitados, sem copiar seus textos brutos. O log mantém até 1500 eventos e informa quantos foram descartados.
+OCR e contexto são experimentais. `/diagnostics` verifica recursos do navegador sem traduzir diálogos; não garante compatibilidade completa. O detector combina correspondências de strings em memória com rastreamento temporal e recuperação de endereços. Calibração exige correspondência única e inteira, sem expirar por tempo de leitura. Ainda é uma heurística: pode omitir falas ou mostrar texto residual. Se isso ocorrer, experimente modo estrito, timeout opcional ou OCR local. O log mantém até 1500 eventos e informa descartes; metadados de candidatos rejeitados não incluem seus textos brutos.
 
 ### Dados e preferências
 
@@ -106,6 +113,7 @@ OCR e contexto são experimentais. O OCR não executa requisições de captura a
 | Arquivo | Conteúdo |
 |---|---|
 | `data/launcher.json` | Caminho local e autorização Google |
+| `data/deepl.key` | Chave DeepL opcional, criada manualmente; texto simples |
 | `data/settings.json` | Preferências e motor selecionado |
 | `data/cache.sqlite3` | Cache de respostas online, limitado a 5000 entradas |
 | `translations/glossary.json` | Glossário personalizado |
@@ -113,7 +121,7 @@ OCR e contexto são experimentais. O OCR não executa requisições de captura a
 | `translations/glossary.default.json` | Glossário inicial |
 | `translations/reviewed.json` | Dicionário de frases revisadas |
 
-Para backup completo do addon, encerre o backend e copie `data/` e `translations/glossary.json` para armazenamento privado. Cache nativo também pode ficar no navegador. As preferências são salvas após breve debounce. O addon não escreve nem sincroniza saves do jogo. Não apague seu perfil antigo. O port original apresentou perda de personalização de Union χ. O UX Save Fix 1.0 independente, fornecido pelo usuário, corrigiu esse problema no port; esta beta aceita tanto o Worker original R03 quanto o Worker específico dessa correção. Não inclui nem instala o fix, não modifica o sistema de salvamento e bloqueia Workers desconhecidos. A combinação do fix e desta build passou na geração do HTML; a persistência combinada e Dark Road ainda não foram testados em gameplay.
+Para backup do addon, encerre o backend e copie `data/` e `translations/glossary.json` para armazenamento privado; exclua `data/deepl.key` se não quiser copiar a credencial. Cache nativo também pode ficar no navegador. As preferências são salvas após breve debounce. O addon não escreve nem sincroniza saves do jogo. Não apague seu perfil antigo. O port original apresentou perda de personalização de Union χ. O UX Save Fix 1.0 independente, fornecido pelo usuário, corrigiu esse problema no port; esta beta aceita tanto o Worker original R03 quanto o Worker específico dessa correção. Não inclui nem instala o fix, não modifica o sistema de salvamento e bloqueia Workers desconhecidos. A combinação foi testada em Union χ no Linux e Windows durante a preparação desta versão. Dark Road ainda não recebeu validação completa.
 
 ### Atualizar uma instalação anterior
 
@@ -121,19 +129,22 @@ Encerre o backend, faça backup de `data/` e `translations/glossary.json`, e ext
 
 ## 3. Acesso e segurança
 
-Padrão: exclusivamente loopback. Não exponha à internet. Acesso LAN é opcional para rede privada confiável e exige senha de sessão; HTTP Basic não cifra tráfego. Se precisar testar LAN, com o launcher parado, use `python3.13 serve.pyc --game CAMINHO --bind IP_PRIVADO --google` (no Windows, `py -3.13`). Informe senha exclusiva de pelo menos 12 caracteres ASCII e restrinja o firewall aos dispositivos autorizados. Acesse o endereço impresso; não requer Python no cliente. DeepL fica indisponível em LAN HTTP. Os recursos ainda podem precisar de seleção no cliente; carregamento remoto completo não está implementado.
+Padrão: exclusivamente loopback. Não exponha à internet. Acesso LAN é opcional para rede privada confiável e exige senha de sessão; HTTP Basic não cifra tráfego. Se precisar testar LAN, com o launcher parado, use `python3.13 serve.pyc --game CAMINHO --bind IP_PRIVADO --google` (no Windows, `_runtime\python.exe`). Informe senha exclusiva de pelo menos 12 caracteres ASCII e restrinja o firewall aos dispositivos autorizados. Acesse o endereço impresso; não requer Python no cliente. DeepL fica indisponível em LAN HTTP. Os recursos ainda podem precisar de seleção no cliente; carregamento remoto completo não está implementado.
 
-A API limita origens, cabeçalhos Host, token CSRF, rotas, tamanhos e consumo de tradução; usa destinos externos fixos, SQLite parametrizado e não retorna credenciais. Mesmo assim, é uma beta privada sem auditoria independente, não um servidor de produção. Use somente um port confiável: o JS do jogo e o addon compartilham a origem, e código malicioso, malware ou extensões podem observar a página. Em especial, não confie em HTML recebido de terceiros desconhecidos. O backend `http.server` não deve ser publicado na internet.
+A API limita origens, cabeçalhos Host, token CSRF, rotas, tamanhos e consumo de tradução; usa destinos externos fixos, SQLite parametrizado e não retorna credenciais. Ainda é uma beta sem auditoria independente, não um servidor para exposição pública. Use somente um port confiável: o JS do jogo e o addon compartilham a origem, e código malicioso, malware ou extensões podem observar a página. Em especial, não confie em HTML recebido de terceiros desconhecidos. O backend `http.server` não deve ser publicado na internet.
 
 ## 4. Compatibilidade e limitações
 
 | Plataforma / navegador | Estado |
 |---|---|
-| Linux Chromium | Base validada em revisões anteriores |
-| Linux Zen | Google e DeepL validados em versões anteriores; captura e OCR testados na DEV 02 |
-| Windows | Pacote preparado; execução real pendente |
-| Ladybird | Seleção de pasta do port bloqueou o teste |
-| GNOME Web | WebGL no Worker falhou no diagnóstico |
-| Dark Road | Captura/progresso ainda não validados |
+| Linux Chromium | Validado em versões anteriores e testes de interface simulados |
+| Linux Zen (Gecko) | Validado em gameplay, incluindo OCR opcional |
+| Windows x64 / Zen (Gecko) | Preparação automática do runtime e gameplay validadas em teste da PR02 |
+| Windows Chromium / Firefox oficial | Validação específica pendente |
+| Dark Road | Captura/progresso ainda não validados completamente |
 
-Suporte multilíngue e executáveis independentes ficam para depois. A v0.1.5 inicia a otimização para Gecko: rejeição inteira antes da decodificação, buscas rápidas entre completas e perfil de fatias menores (alvo de 4 ms; não é limite garantido). As DEV 01 e 02 foram testadas em gameplay real no Zen, com recuperação entre mundos e confirmação OCR. A DEV 03 inclui ajustes adicionais com testes automatizados, mas não teve uma sessão completa de gameplay validada. A captura continua heurística, pode perder falas ou mostrar textos residuais. Esta versão não contém jogo, credenciais ou arquivos do desenvolvedor. O pacote de uso não traz fontes Python/JS separados, mas bytecode e JavaScript entregue ao navegador podem ser analisados e extraídos. Não confundir empacotamento fechado com proteção absoluta do código.
+O detector continua heurístico. Tradução contextual e OCR podem falhar; outros navegadores, suporte multilíngue e Python 3.14 nativo no Linux ficam fora desta beta. Os pacotes de uso não incluem fontes Python/JS separados, jogo, credenciais ou dados do desenvolvedor. Bytecode e JavaScript entregue ao navegador podem ser analisados e extraídos; o empacotamento não é uma proteção absoluta.
+
+## 5. Licença e créditos
+
+O ChiriLingo é um software proprietário de uso gratuito, destinado a fins pessoais e não comerciais. Consulte a [licença](LICENSE.txt) e os [créditos](CREDITS.md). O código-fonte permanece privado. Compartilhe o link oficial de download em vez de redistribuir o pacote.
