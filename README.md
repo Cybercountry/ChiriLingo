@@ -1,10 +1,10 @@
-# ChiriLingo — v0.2.0 beta
+# ChiriLingo — v0.2.5 beta
 
 **Tradutor de diálogos em tempo real, não oficial, para um port web compatível de Kingdom Hearts Union χ / Dark Road.** O addon detecta texto na memória WebAssembly do port e exibe uma legenda separada; não substitui a legenda original. Não inclui o jogo, seus recursos, nem instruções para obtê-lo ou instalá-lo. O usuário fornece um port compatível já existente. Sem associação com Square Enix ou Disney.
 
 ## 1. Requisitos e inicialização
 
-- Linux: **CPython 3.13 atualizado**. Windows 10/11 x64: runtime Python 3.13 privado, preparado automaticamente no primeiro início (sem Python global, venv ou pip). Navegador compatível com o port; Firefox/Gecko e Chromium são as referências. O runtime portátil foi validado em Windows x64 com Zen. Python 3.14 no Linux ainda não é suportado pelo bytecode distribuído.
+- Linux: **CPython 3.13 ou 3.14 atualizado**, conforme o ZIP escolhido (`linux.zip` para 3.13; `linux-py314.zip` para 3.14). Windows 10/11 x64: runtime Python 3.13 privado, preparado automaticamente no primeiro início (sem Python global, venv ou pip). Navegador compatível com o port; Firefox/Gecko e Chromium são as referências. O runtime portátil foi validado em Windows x64 com Zen. O backend foi validado em Python 3.14 no Linux; cada ZIP exige o interpretador correspondente.
 - Extraia o ZIP da sua plataforma em uma pasta gravável que possa manter. Linux: abra um terminal nessa pasta e execute `sh start-linux.sh`. Windows: dê dois cliques em `start-windows.cmd`. Na primeira execução, o launcher usa o ZIP oficial do Python Embedded em `_CommonRedist`, se incluído, ou baixa esse arquivo de python.org, verifica o SHA-256 fixado e extrai em `_runtime`. Não altera PATH nem instala Python global. O download requer internet; a preparação usa o PowerShell do Windows internamente. Não execute como administrador. O arquivo oficial inclui a licença do runtime.
 - Na primeira execução, indique a pasta do **port compatível que você já possui**. O addon verifica `index.html`, `Content` e a assinatura SHA-256 do Worker suportado; não altera os originais. Autorize ou recuse Google online quando solicitado. A escolha e o caminho são lembrados. A próxima execução abre o navegador padrão automaticamente em `http://127.0.0.1:8765/`.
 - Mantenha o terminal aberto enquanto usa o addon. Encerre com Ctrl+C. Use sempre a mesma origem HTTP e perfil de navegador para preservar o armazenamento original do jogo. Não execute duas instâncias compartilhando os mesmos dados.
@@ -121,7 +121,7 @@ OCR e contexto são experimentais. `/diagnostics` verifica recursos do navegador
 | `translations/glossary.default.json` | Glossário inicial |
 | `translations/reviewed.json` | Dicionário de frases revisadas |
 
-Para backup do addon, encerre o backend e copie `data/` e `translations/glossary.json` para armazenamento privado; exclua `data/deepl.key` se não quiser copiar a credencial. Cache nativo também pode ficar no navegador. As preferências são salvas após breve debounce. O addon não escreve nem sincroniza saves do jogo. Não apague seu perfil antigo. O port original apresentou perda de personalização de Union χ. O UX Save Fix 1.0 independente, fornecido pelo usuário, corrigiu esse problema no port; esta beta aceita tanto o Worker original R03 quanto o Worker específico dessa correção. Não inclui nem instala o fix, não modifica o sistema de salvamento e bloqueia Workers desconhecidos. A combinação foi testada em Union χ no Linux e Windows durante a preparação desta versão. Dark Road ainda não recebeu validação completa.
+Para backup do addon, encerre o backend e copie `data/` e `translations/glossary.json` para armazenamento privado; exclua `data/deepl.key` se não quiser copiar a credencial. Cache nativo também pode ficar no navegador. As preferências são salvas após breve debounce. O addon não escreve nem sincroniza saves do jogo. Não apague seu perfil antigo. O port original apresentou perda de personalização de Union χ. O UX Save Fix 1.0 independente, fornecido pelo usuário, corrigiu esse problema no port; esta beta aceita tanto o Worker original R03 quanto o Worker específico dessa correção. Não inclui nem instala o fix, não modifica o sistema de salvamento e bloqueia Workers desconhecidos. A combinação foi testada em Union χ no Linux e Windows durante a preparação desta versão. A introdução de Dark Road foi validada em gameplay no Linux; a campanha completa permanece sem validação.
 
 ### Atualizar uma instalação anterior
 
@@ -129,7 +129,7 @@ Encerre o backend, faça backup de `data/` e `translations/glossary.json`, e ext
 
 ## 3. Acesso e segurança
 
-Padrão: exclusivamente loopback. Não exponha à internet. Acesso LAN é opcional para rede privada confiável e exige senha de sessão; HTTP Basic não cifra tráfego. Se precisar testar LAN, com o launcher parado, use `python3.13 serve.pyc --game CAMINHO --bind IP_PRIVADO --google` (no Windows, `_runtime\python.exe`). Informe senha exclusiva de pelo menos 12 caracteres ASCII e restrinja o firewall aos dispositivos autorizados. Acesse o endereço impresso; não requer Python no cliente. DeepL fica indisponível em LAN HTTP. Os recursos ainda podem precisar de seleção no cliente; carregamento remoto completo não está implementado.
+Padrão: exclusivamente loopback. Não exponha à internet. Acesso LAN é opcional para rede privada confiável e exige senha de sessão; HTTP Basic não cifra tráfego. Se precisar testar LAN, com o launcher parado, use `python3.13 serve.pyc --game CAMINHO --bind IP_PRIVADO --google` (use `python3.14` para o ZIP correspondente; no Windows, `_runtime\python.exe`). Informe senha exclusiva de pelo menos 12 caracteres ASCII e restrinja o firewall aos dispositivos autorizados. Acesse o endereço impresso; não requer Python no cliente. DeepL fica indisponível em LAN HTTP. Os recursos ainda podem precisar de seleção no cliente; carregamento remoto completo não está implementado.
 
 A API limita origens, cabeçalhos Host, token CSRF, rotas, tamanhos e consumo de tradução; usa destinos externos fixos, SQLite parametrizado e não retorna credenciais. Ainda é uma beta sem auditoria independente, não um servidor para exposição pública. Use somente um port confiável: o JS do jogo e o addon compartilham a origem, e código malicioso, malware ou extensões podem observar a página. Em especial, não confie em HTML recebido de terceiros desconhecidos. O backend `http.server` não deve ser publicado na internet.
 
@@ -141,9 +141,9 @@ A API limita origens, cabeçalhos Host, token CSRF, rotas, tamanhos e consumo de
 | Linux Zen (Gecko) | Validado em gameplay, incluindo OCR opcional |
 | Windows x64 / Zen (Gecko) | Preparação automática do runtime e gameplay validadas em teste da PR02 |
 | Windows Chromium / Firefox oficial | Validação específica pendente |
-| Dark Road | Captura/progresso ainda não validados completamente |
+| Dark Road | Introdução validada em Linux / Zen com DeepL; campanha completa pendente |
 
-O detector continua heurístico. Tradução contextual e OCR podem falhar; outros navegadores, suporte multilíngue e Python 3.14 nativo no Linux ficam fora desta beta. Os pacotes de uso não incluem fontes Python/JS separados, jogo, credenciais ou dados do desenvolvedor. Bytecode e JavaScript entregue ao navegador podem ser analisados e extraídos; o empacotamento não é uma proteção absoluta.
+O detector continua heurístico. Tradução contextual e OCR podem falhar; outros navegadores e suporte multilíngue ficam fora desta beta. Os pacotes de uso não incluem fontes Python/JS separados, jogo, credenciais ou dados do desenvolvedor. Bytecode e JavaScript entregue ao navegador podem ser analisados e extraídos; o empacotamento não é uma proteção absoluta.
 
 ## 5. Licença e créditos
 

@@ -1,5 +1,14 @@
 # Histórico de versões
 
+## v0.2.5 — Beta de desempenho e compatibilidade
+
+- Varredura de memória otimizada, sem alterar as regras do seletor.
+- OCR auxiliar com intervalo adaptativo quando os candidatos permanecem ambíguos e inalterados. Continua opcional e desativado por padrão.
+- Descarte de contexto após ausência prolongada de fala e revisão de traduções, incluindo nomes dos anões.
+- Desconexões HTTP esperadas deixam de ser registradas como falhas internas.
+- Linux: alvos de bytecode separados para CPython 3.13 e 3.14. Backend em Python 3.14 validado em gameplay; Windows mantém o runtime portátil 3.13.
+- Introdução de Dark Road validada no Linux com Zen e DeepL; campanha completa ainda não testada.
+
 ## v0.2.0 — Beta de amadurecimento técnico
 
 - Simplificação da renderização das legendas e limite opcional de exibição (desativado por padrão).
