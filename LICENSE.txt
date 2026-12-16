@@ -1,0 +1,26 @@
+ChiriLingo — Licença proprietária de uso gratuito (freeware)
+Copyright (c) 2026 Cybercountry. Todos os direitos reservados.
+
+É concedida, gratuitamente, permissão para instalar e utilizar o addon
+ChiriLingo disponibilizado oficialmente, para fins pessoais e não
+comerciais. É permitido fazer cópias de segurança para uso próprio e
+compartilhar links para os downloads oficiais.
+
+Salvo quando a legislação aplicável permitir o contrário, a redistribuição
+do addon ou de cópias modificadas, a exploração comercial e a extração ou
+redistribuição de seu código-fonte proprietário não são permitidas sem
+autorização prévia e por escrito do titular dos direitos.
+
+O ChiriLingo é um addon independente e não oficial. Esta licença não
+concede direitos sobre jogos, recursos de jogos, marcas, ports de terceiros
+ou serviços de tradução. Os usuários devem fornecer seu próprio port
+compatível e cumprir os termos de terceiros aplicáveis. Softwares de
+terceiros, incluindo o runtime Python, permanecem sujeitos às suas próprias
+licenças; esta licença não restringe os direitos concedidos por elas. A
+distribuição oficial do Python Embedded inclui seus avisos de licença.
+
+O ADDON É FORNECIDO NO ESTADO EM QUE SE ENCONTRA, SEM GARANTIAS DE QUALQUER
+TIPO, NA MEDIDA PERMITIDA PELA LEGISLAÇÃO APLICÁVEL. O TITULAR DOS DIREITOS
+NÃO É RESPONSÁVEL POR DANOS DECORRENTES DE SEU USO, NA MEDIDA PERMITIDA PELA
+LEGISLAÇÃO APLICÁVEL. NADA NESTA LICENÇA LIMITA DIREITOS QUE NÃO POSSAM SER
+LEGALMENTE RENUNCIADOS.
