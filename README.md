@@ -1,80 +1,71 @@
-# ChiriLingo — v0.2.5 beta
+# ChiriLingo
 
-**Tradutor de diálogos em tempo real, não oficial, para um port web compatível de Kingdom Hearts Union χ / Dark Road.** O addon detecta texto na memória WebAssembly do port e exibe uma legenda separada; não substitui a legenda original. Não inclui o jogo, seus recursos, nem instruções para obtê-lo ou instalá-lo. O usuário fornece um port compatível já existente. Sem associação com Square Enix ou Disney.
+ChiriLingo é um addon não oficial de tradução de diálogos em tempo real para ports web compatíveis de Kingdom Hearts Union χ e Dark Road. Exibe legendas em português sem substituir o texto original do jogo.
 
-## 1. Requisitos e inicialização
+![Diálogo em inglês com legenda em português no ChiriLingo](docs/gameplay.webp)
 
-- Linux: **CPython 3.13 ou 3.14 atualizado**, conforme o ZIP escolhido (`linux.zip` para 3.13; `linux-py314.zip` para 3.14). Windows 10/11 x64: runtime Python 3.13 privado, preparado automaticamente no primeiro início (sem Python global, venv ou pip). Navegador compatível com o port; Firefox/Gecko e Chromium são as referências. O runtime portátil foi validado em Windows x64 com Zen. O backend foi validado em Python 3.14 no Linux; cada ZIP exige o interpretador correspondente.
-- Extraia o ZIP da sua plataforma em uma pasta gravável que possa manter. Linux: abra um terminal nessa pasta e execute `sh start-linux.sh`. Windows: dê dois cliques em `start-windows.cmd`. Na primeira execução, o launcher usa o ZIP oficial do Python Embedded em `_CommonRedist`, se incluído, ou baixa esse arquivo de python.org, verifica o SHA-256 fixado e extrai em `_runtime`. Não altera PATH nem instala Python global. O download requer internet; a preparação usa o PowerShell do Windows internamente. Não execute como administrador. O arquivo oficial inclui a licença do runtime.
-- Na primeira execução, indique a pasta do **port compatível que você já possui**. O addon verifica `index.html`, `Content` e a assinatura SHA-256 do Worker suportado; não altera os originais. Autorize ou recuse Google online quando solicitado. A escolha e o caminho são lembrados. A próxima execução abre o navegador padrão automaticamente em `http://127.0.0.1:8765/`.
-- Mantenha o terminal aberto enquanto usa o addon. Encerre com Ctrl+C. Use sempre a mesma origem HTTP e perfil de navegador para preservar o armazenamento original do jogo. Não execute duas instâncias compartilhando os mesmos dados.
-- O carregamento dos recursos continua sob responsabilidade do port. O addon não instala o jogo nem automatiza seleção remota de arquivos. Se a assinatura não coincidir, a build é interrompida.
+*Captura real de Union χ em uma versão anterior do addon.*
 
-### Opções do launcher
+## Download
 
-| Opção | Efeito |
-|---|---|
-| `--game CAMINHO` | Selecionar um port existente pelo caminho |
-| `--change-game` | Solicitar outra pasta |
-| `--local-only` | Desabilitar provedores online nesta sessão |
-| `--configure-google` | Alterar a autorização do Google |
-| `--no-ocr` | Impede a disponibilização do OCR nesta sessão |
-| `--no-open` | Não abrir o navegador automaticamente |
-| `--help` | Listar opções |
+Baixe a versão mais recente na página de [releases](https://github.com/Cybercountry/ChiriLingo/releases). O ChiriLingo está em beta.
 
-Passe as opções ao script de inicialização. No Windows, use o Prompt de Comando com `start-windows.cmd --help`. No Linux, `sh start-linux.sh --help`.
+| Pacote | Sistema |
+| --- | --- |
+| `linux.zip` | Linux com Python 3.13 |
+| `linux-py314.zip` | Linux com Python 3.14 |
+| `windows.zip` | Windows x64 |
 
-## 2. Interface e campos
+O número da versão faz parte do nome dos arquivos. Use `SHA256SUMS.txt` para conferir a integridade dos downloads.
 
-### Menu principal
+## Requisitos
 
-| Controle | O que faz |
-|---|---|
-| Pausar / iniciar captura | A captura inicia automaticamente quando o Worker está pronto e as preferências foram carregadas. Pode ser pausada sem interromper o jogo. |
-| Legenda ligada / desligada | Exibe ou oculta o overlay sem parar o detector ou o tradutor. Atalho `Alt+L`. |
-| Configurações | Abre ou fecha os grupos de opções. |
-| Motor de tradução | Seleciona Chromium local, Google online ou DeepL. Motores disponíveis são ativados automaticamente. |
-| Ativar tradutor | Usado quando o modelo Chromium exige ação para baixar ou preparar, ou para repetir uma inicialização que falhou. |
-| Estado | Indica espera, captura ativa/pausada e estado do motor. Contadores são exibidos em modo desenvolvedor. |
-| Recolher / Abrir | Minimiza ou expande o painel sem parar captura. |
+- Um port web compatível já existente, com `index.html` e a pasta `Content`. O jogo e seus recursos não são distribuídos com o addon.
+- Linux: CPython 3.13 ou 3.14, conforme o pacote escolhido. Windows 10/11 x64: Python preparado automaticamente na primeira execução.
+- Navegador compatível com o port. Firefox/Gecko e Chromium são navegadores testados.
+- Internet para Google, DeepL e downloads iniciais, quando necessários.
 
-### Provedores
+## Como usar
 
-- **Chromium local:** modelo inglês → português genérico, sem chave, offline após preparação. O navegador pode exigir clique para baixar o modelo. Disponibilidade depende do navegador e do contexto seguro.
-- **Google online (experimental):** sem chave; requer autorização no launcher. Usa integração não oficial, sujeita a limites e mudanças. Envia as falas ao Google apenas quando esse motor é utilizado.
-- **DeepL:** selecione-o para revelar `DeepL API Key`, `Validar e ativar DeepL` e `Remover chave da sessão`. Use sua própria chave Free/Pro. A chave informada pela interface fica em memória do backend durante a sessão. Para uso avançado, é possível fornecer um arquivo local conforme abaixo. A edição/uso do DeepL está bloqueada no modo LAN HTTP. Não coloque a chave em logs, glossário ou Git. Diálogos são enviados ao DeepL quando ele é utilizado.
-- Ordem: substituições manuais de frase, traduções revisadas compatíveis com o glossário, cache e motor selecionado. Não há fallback silencioso para outro provedor online. Idioma fixo nesta beta: inglês → português; DeepL usa PT-BR; Google e Chromium usam `pt` genérico.
+Extraia o ZIP em uma pasta com permissão de escrita.
 
-### DeepL: chave persistente (opcional)
+**Linux:** abra um terminal na pasta extraída e execute:
 
-Com o addon encerrado, crie `data/deepl.key` dentro da instalação e coloque somente sua chave pessoal em uma linha (UTF-8, sem aspas). No Windows, confirme que o nome não termina em `.txt`. No Linux, restrinja a leitura com `chmod 600 data/deepl.key`. Na próxima abertura, selecione DeepL; o arquivo é lido apenas pelo backend local. A variável `KHUX_DEEPL_KEY`, quando definida, tem prioridade.
+```sh
+sh start-linux.sh
+```
 
-A opção continua desativada enquanto não existir um arquivo ou variável de ambiente. O arquivo é texto simples: não compartilhe a pasta `data/` nem a inclua em backups públicos. O addon não grava nem exibe a chave. Remover a chave pela interface afeta apenas a sessão; apague o arquivo (e a variável, se usada) para desativar a persistência. Chaves inválidas no arquivo são ignoradas com aviso no terminal. O modo `--local-only` e a LAN continuam sem DeepL.
+**Windows:** dê dois cliques em `start-windows.cmd`. Na primeira execução, o ChiriLingo usa o Python Embedded oficial incluído, se disponível, ou baixa e verifica o runtime automaticamente. Não é necessário instalar Python no sistema.
 
-### OCR auxiliar e tradução contextual
+Na primeira abertura, informe o caminho do port e escolha se deseja autorizar o Google online. O navegador padrão abrirá em `http://127.0.0.1:8765/`. Carregue os recursos do jogo como de costume, selecione o provedor de tradução e jogue normalmente.
 
-- **OCR auxiliar local (experimental): desligado por padrão a cada carregamento da página.** Para ativar, instale Tesseract com dados de idioma `eng`, acessível pelo PATH, e marque a opção em Configurações → Captura e diagnóstico. No Arch: `sudo pacman -S --needed tesseract tesseract-data-eng`. No Windows, instale uma distribuição confiável do Tesseract e adicione seu diretório ao PATH. Confira com `tesseract --list-langs`. O addon funciona sem Tesseract; não baixa nem instala o motor automaticamente. O OCR tenta confirmar candidatos da memória com um quadro do canvas, não traduz diretamente o texto reconhecido. Imagens são processadas no host local, sem gravação em disco ou envio a provedores. Não funciona pela LAN. Pode falhar em menus, transições ou textos estilizados.
-- **Contexto das falas anteriores (experimental): ligado por padrão.** DeepL recebe o contexto pela API; Google e Chromium tentam traduzir fragmentos relacionados e separar a fala atual. Apenas textos anteriormente selecionados são utilizados; o detector ainda pode selecionar texto incorreto. Pode melhorar a continuidade, mas não identifica falantes nem garante a gramática. Desative nas configurações se preferir tradução isolada.
+A captura inicia automaticamente. Mantenha o terminal aberto durante o uso; encerre com `Ctrl+C`. Para alternar a visibilidade da legenda sem pausar a captura, use `Alt+L`. Prefira `F11` para tela cheia, pois o modo exclusivo do canvas pode ocultar a legenda.
 
-### Aparência da legenda
+Para selecionar outra pasta do jogo, execute o launcher com `--change-game`. Use `--help` para consultar as demais opções, incluindo `--local-only`, `--no-ocr`, `--configure-google` e `--no-open`.
 
-| Campo | Descrição |
-|---|---|
-| Posição | Inferior (padrão) ou superior do canvas visível |
-| Tamanho da fonte | 14–40 px |
-| Largura | 40–95% da largura visível do jogo |
-| Opacidade do fundo | 0–100%; texto permanece legível |
-| Margem vertical | 0–80 px da borda escolhida |
-| Texto / Fundo | Cores independentes |
-| Borda da legenda | Liga/desliga contorno |
-| Limite de exibição | Opcional: 3, 10, 15 ou 30 segundos. Pode ocultar uma fala ainda visível; sem limite por padrão. |
-| Prévia | Mostra exemplo fictício; não traduz nem altera o jogo |
+## Provedores de tradução
 
-Use F11 quando desejar tela cheia; o fullscreen exclusivo do canvas pode ocultar o overlay HTML.
+| Motor | Funcionamento |
+| --- | --- |
+| Chromium local | Offline após a preparação do modelo, sem chave. Disponível somente em navegadores compatíveis; pode exigir o botão **Ativar tradutor**. |
+| Google online (experimental) | Sem chave, mediante autorização. Integração não oficial sujeita a mudanças e limites do serviço. |
+| DeepL | Requer chave pessoal da API Free ou Pro. Selecione DeepL, informe a chave e clique em **Validar e ativar DeepL**. |
 
-### Glossário e terminologia
+O idioma é inglês para português. DeepL usa PT-BR; Google e Chromium usam português genérico. O addon não troca de provedor online silenciosamente.
 
-`Editar glossário (JSON)` abre o arquivo do host. Pode digitar ou importar JSON. `Salvar no disco` valida e aplica sem reiniciar, preserva o anterior em `glossary.previous.json` e rejeita conflitos de versão. `Testar glossário` usa frases de teste no motor ativo (pode consumir a cota online). `Fechar` encerra o editor; alterações não salvas não são aplicadas.
+### Chave DeepL persistente (opcional)
+
+A chave inserida pela interface vale apenas para a sessão. Para reutilizá-la entre sessões, feche o ChiriLingo e crie `data/deepl.key` na pasta da instalação, com a chave em uma única linha, sem aspas. No Windows, verifique se o nome não termina em `.txt`. No Linux, execute `chmod 600 data/deepl.key`.
+
+A variável de ambiente `KHUX_DEEPL_KEY`, se definida, tem prioridade sobre o arquivo. Na próxima abertura, selecione DeepL. A chave no arquivo fica em texto simples; não compartilhe esse arquivo. Para desativar a persistência, apague-o e remova a variável de ambiente, se utilizada. O botão de remoção da chave afeta apenas a sessão.
+
+## Configuração
+
+A aparência das legendas pode ser ajustada no painel: posição, fonte, largura, fundo e margem. As preferências são salvas automaticamente. O limite de exibição é opcional (3, 10, 15 ou 30 segundos); por padrão, não há limite. Quando ativado, ele também pode ocultar uma fala que ainda esteja visível.
+
+### Glossário
+
+Use **Editar glossário (JSON)** para preservar termos do universo de Kingdom Hearts, definir traduções preferidas ou revisar frases completas. É possível importar JSON e salvar as alterações sem reiniciar.
 
 ```json
 {
@@ -85,66 +76,37 @@ Use F11 quando desejar tela cheia; o fullscreen exclusivo do canvas pode ocultar
 }
 ```
 
-`protected_terms`: grupos de termos que permanecem em inglês, incluindo nomes dos cinco Unions e magias. Correspondência por palavras inteiras e maiúsculas/minúsculas. `contextual_magic`: termos protegidos somente em contexto de magia, com regras heurísticas. `preferred_translations`: equivalências desejadas. `sentence_overrides`: frases completas revisadas; prevalecem sobre tradução automática. Termos duplicados e conflitos são recusados. Cada alteração cria uma versão distinta do cache. Em último caso, o motor traduz segmentos separados para evitar corromper termos; a gramática pode perder naturalidade.
+`protected_terms` mantém termos no original; `contextual_magic` limita essa proteção ao contexto de magia; `preferred_translations` define equivalências e `sentence_overrides` substitui frases completas. As revisões manuais têm prioridade sobre a tradução automática. A função **Testar glossário** usa o motor selecionado e pode consumir sua cota online.
 
-### Captura e diagnóstico
+### OCR auxiliar (experimental)
 
-| Campo | Descrição |
-|---|---|
-| Modo desenvolvedor | Mostra contadores e ferramentas de coleta |
-| Busca completa | 1, 2 (padrão) ou 4 segundos após terminar a última busca completa; entre elas, o detector revalida endereços já encontrados a cada ~200 ms. Uma perda dos endereços pode antecipar a busca. |
-| Reiniciar detector | Cancela a busca em andamento e descarta os endereços rastreados, sem recarregar o jogo, trocar provedor ou apagar dados. |
-| Somente candidatos únicos | Modo estrito para a sessão atual. Desativa a escolha automática entre candidatos múltiplos; útil se o rastreamento experimental mostrar texto errado. |
-| Mover painel | Alterna canto superior/inferior |
-| Restaurar padrão | Restaura preferências de interface; não apaga o jogo |
-| Correto / Sem fala / Incorreto | Marca observações no log da sessão |
-| Não captou | Registra omissão; com texto exato no campo, executa diagnóstico adicional da memória |
-| Fala real | Texto opcional para diagnóstico |
-| Calibrar fala | Com a fala original completa visível, tenta confirmar uma correspondência única na memória e usá-la como âncora de captura. Não traduz correspondências parciais nem escolhe um endereço arbitrário. |
-| Traçar transições | Registro opcional de metadados das buscas e cliques no canvas; até 800 entradas |
-| Exportar JSON | Log privado da sessão, sem API Key; pode conter falas e spoilers |
+Desativado por padrão a cada carregamento. Pode ajudar quando o detector perde falas ou seleciona texto incorreto. Instale Tesseract com o idioma inglês (`eng`) e habilite a opção em **Configurações → Captura e diagnóstico**.
 
-OCR e contexto são experimentais. `/diagnostics` verifica recursos do navegador sem traduzir diálogos; não garante compatibilidade completa. O detector combina correspondências de strings em memória com rastreamento temporal e recuperação de endereços. Calibração exige correspondência única e inteira, sem expirar por tempo de leitura. Ainda é uma heurística: pode omitir falas ou mostrar texto residual. Se isso ocorrer, experimente modo estrito, timeout opcional ou OCR local. O log mantém até 1500 eventos e informa descartes; metadados de candidatos rejeitados não incluem seus textos brutos.
+### Tradução contextual (experimental)
 
-### Dados e preferências
+Ativa por padrão. Utiliza falas anteriores selecionadas para melhorar a continuidade da tradução. Pode ser desativada nas configurações.
 
-`Exportar dados do addon` e `Importar dados` tratam preferências e cache do navegador; não incluem o save do jogo nem o banco central completo. Os dados centrais ficam na pasta da instalação:
+## Compatibilidade e limitações
 
-| Arquivo | Conteúdo |
-|---|---|
-| `data/launcher.json` | Caminho local e autorização Google |
-| `data/deepl.key` | Chave DeepL opcional, criada manualmente; texto simples |
-| `data/settings.json` | Preferências e motor selecionado |
-| `data/cache.sqlite3` | Cache de respostas online, limitado a 5000 entradas |
-| `translations/glossary.json` | Glossário personalizado |
-| `translations/glossary.previous.json` | Última revisão anterior |
-| `translations/glossary.default.json` | Glossário inicial |
-| `translations/reviewed.json` | Dicionário de frases revisadas |
+O addon aceita Workers reconhecidos do port, incluindo a variante UX Save Fix 1.0, fornecida separadamente. A geração é interrompida caso o Worker seja desconhecido.
 
-Para backup do addon, encerre o backend e copie `data/` e `translations/glossary.json` para armazenamento privado; exclua `data/deepl.key` se não quiser copiar a credencial. Cache nativo também pode ficar no navegador. As preferências são salvas após breve debounce. O addon não escreve nem sincroniza saves do jogo. Não apague seu perfil antigo. O port original apresentou perda de personalização de Union χ. O UX Save Fix 1.0 independente, fornecido pelo usuário, corrigiu esse problema no port; esta beta aceita tanto o Worker original R03 quanto o Worker específico dessa correção. Não inclui nem instala o fix, não modifica o sistema de salvamento e bloqueia Workers desconhecidos. A combinação foi testada em Union χ no Linux e Windows durante a preparação desta versão. A introdução de Dark Road foi validada em gameplay no Linux; a campanha completa permanece sem validação.
+A captura pode ocasionalmente perder uma fala ou exibir texto residual. Se ocorrer, use **Reiniciar detector**; se persistir, habilite o modo desenvolvedor e experimente **Calibrar fala** com o texto original completo, o modo de candidatos únicos ou o OCR auxiliar. A página `/diagnostics` ajuda a verificar recursos do navegador. O JSON de diagnóstico pode conter diálogos e spoilers: compartilhe-o apenas quando necessário.
 
-### Atualizar uma instalação anterior
+## Atualização e backup
 
-Encerre o backend, faça backup de `data/` e `translations/glossary.json`, e extraia o ZIP novo sobre a pasta ChiriLingo existente. Os pacotes não contêm esses dados personalizados. Mantenha o mesmo navegador, perfil e origem HTTP. O OCR começa desligado após a atualização.
+Feche o ChiriLingo antes de atualizar. Faça uma cópia de segurança da pasta `data/` e de `translations/glossary.json`; depois extraia o novo ZIP sobre a instalação existente. Guarde a cópia em local privado, principalmente se contiver `deepl.key`.
 
-## 3. Acesso e segurança
+A exportação de dados pela interface inclui preferências e cache do navegador, mas não substitui o backup dos arquivos locais. Os saves pertencem ao port: o ChiriLingo não os altera nem os inclui nos backups. Para preservar o progresso, mantenha o mesmo perfil do navegador e endereço HTTP.
 
-Padrão: exclusivamente loopback. Não exponha à internet. Acesso LAN é opcional para rede privada confiável e exige senha de sessão; HTTP Basic não cifra tráfego. Se precisar testar LAN, com o launcher parado, use `python3.13 serve.pyc --game CAMINHO --bind IP_PRIVADO --google` (use `python3.14` para o ZIP correspondente; no Windows, `_runtime\python.exe`). Informe senha exclusiva de pelo menos 12 caracteres ASCII e restrinja o firewall aos dispositivos autorizados. Acesse o endereço impresso; não requer Python no cliente. DeepL fica indisponível em LAN HTTP. Os recursos ainda podem precisar de seleção no cliente; carregamento remoto completo não está implementado.
+## Privacidade e segurança
 
-A API limita origens, cabeçalhos Host, token CSRF, rotas, tamanhos e consumo de tradução; usa destinos externos fixos, SQLite parametrizado e não retorna credenciais. Ainda é uma beta sem auditoria independente, não um servidor para exposição pública. Use somente um port confiável: o JS do jogo e o addon compartilham a origem, e código malicioso, malware ou extensões podem observar a página. Em especial, não confie em HTML recebido de terceiros desconhecidos. O backend `http.server` não deve ser publicado na internet.
+- O addon funciona localmente por padrão, em `127.0.0.1`. Não o exponha à internet; utilize apenas um port e extensões de navegador confiáveis.
+- Google e DeepL recebem os diálogos necessários à tradução quando selecionados; o OCR processa imagens localmente, sem enviá-las aos provedores.
+- O acesso LAN é opcional, exige senha de sessão e utiliza HTTP sem criptografia. Use somente em rede privada confiável. DeepL e OCR ficam indisponíveis nesse modo.
+- O ChiriLingo é uma beta sem auditoria de segurança independente.
 
-## 4. Compatibilidade e limitações
+Para testar acesso LAN, feche o addon e execute `python3.13 serve.pyc --game CAMINHO --bind IP_PRIVADO --google` (use `python3.14` para o pacote correspondente ou `_runtime\python.exe` no Windows). Informe uma senha exclusiva com pelo menos 12 caracteres ASCII e restrinja o firewall aos clientes autorizados. O carregamento remoto de recursos pode exigir seleção no navegador cliente.
 
-| Plataforma / navegador | Estado |
-|---|---|
-| Linux Chromium | Validado em versões anteriores e testes de interface simulados |
-| Linux Zen (Gecko) | Validado em gameplay, incluindo OCR opcional |
-| Windows x64 / Zen (Gecko) | Preparação automática do runtime e gameplay validadas em teste da PR02 |
-| Windows Chromium / Firefox oficial | Validação específica pendente |
-| Dark Road | Introdução validada em Linux / Zen com DeepL; campanha completa pendente |
+## Licença e créditos
 
-O detector continua heurístico. Tradução contextual e OCR podem falhar; outros navegadores e suporte multilíngue ficam fora desta beta. Os pacotes de uso não incluem fontes Python/JS separados, jogo, credenciais ou dados do desenvolvedor. Bytecode e JavaScript entregue ao navegador podem ser analisados e extraídos; o empacotamento não é uma proteção absoluta.
-
-## 5. Licença e créditos
-
-O ChiriLingo é um software proprietário de uso gratuito, destinado a fins pessoais e não comerciais. Consulte a [licença](LICENSE.txt) e os [créditos](CREDITS.md). O código-fonte permanece privado. Compartilhe o link oficial de download em vez de redistribuir o pacote.
+Software proprietário gratuito para uso pessoal e não comercial. O código-fonte permanece privado. Consulte a [licença](LICENSE.txt), os [créditos](CREDITS.md) e o [histórico de versões](CHANGELOG.md).
