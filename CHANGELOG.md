@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## v0.2.7 — Beta de manutenção
+
+- Pausa de requisições independente para Google e DeepL; diagnóstico distingue limitação do provedor, contenção e limite da sessão.
+- Revisão de traduções, incluindo Ephemer e Fera; atualização do glossário padrão sem sobrescrever glossários personalizados.
+- OCR evita enviar quadros com candidatos já alterados e não reinicia a espera apenas por realocação de endereços.
+- Eventos repetidos de truncamento agrupados; contadores mantidos no diagnóstico.
+
 ## v0.2.5 — Beta de desempenho e compatibilidade
 
 - Varredura de memória otimizada, sem alterar as regras do seletor.
