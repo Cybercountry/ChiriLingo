@@ -1,5 +1,15 @@
 # Histórico de versões
 
+## v0.2.8 — Beta de manutenção
+
+- Recuperação limitada de falhas temporárias e de limites dos provedores; troca de motor sem recarregar.
+- Recuperação restrita de novas falas após suspensão de âncoras curtas e reutilização de endereços, com confirmação por varreduras completas.
+- OCR aguarda brevemente a estabilidade dos candidatos e descarta conjuntos sem possibilidade de confirmação única.
+- Proteção de Strelitzia, Brain, Lauriam, Elrena, Ven, Ventus e Aladdin; preservação de Skuld e outros nomes já cadastrados. Atualização dos glossários padrão anteriores, sem sobrescrever os personalizados.
+- Revisão contextual de diálogos e rejeição de traduções automáticas vazias ou compostas apenas de pontuação quando a origem contém texto, inclusive no cache.
+- Retomada isolada de traduções contextuais inválidas.
+- Correção automática de lamp → lâmpada quando o motor retorna abajur, inclusive no cache; revisão pontual de terminologia e concordância.
+
 ## v0.2.7 — Beta de manutenção
 
 - Pausa de requisições independente para Google e DeepL; diagnóstico distingue limitação do provedor, contenção e limite da sessão.

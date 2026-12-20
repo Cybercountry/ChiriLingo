@@ -98,6 +98,8 @@ Feche o ChiriLingo antes de atualizar. Faça uma cópia de segurança da pasta `
 
 A exportação de dados pela interface inclui preferências e cache do navegador, mas não substitui o backup dos arquivos locais. Os saves pertencem ao port: o ChiriLingo não os altera nem os inclui nos backups. Para preservar o progresso, mantenha o mesmo perfil do navegador e endereço HTTP.
 
+Glossários padrão de versões anteriores são atualizados automaticamente. Se você personalizou o seu, ele será preservado; use o editor para incluir novos termos. A atualização do glossário utiliza um cache separado.
+
 ## Privacidade e segurança
 
 - O addon funciona localmente por padrão, em `127.0.0.1`. Não o exponha à internet; utilize apenas um port e extensões de navegador confiáveis.
